@@ -1,0 +1,25 @@
+use thiserror::Error;
+
+#[derive(Debug, Error)]
+pub enum ChangelogError {
+    #[error("No .changelog.yml found. Run `changelog init` first.")]
+    ConfigNotFound,
+
+    #[error("Invalid version string: {0}")]
+    InvalidVersion(String),
+
+    #[error("No unreleased entries found in {0}")]
+    NoEntries(String),
+
+    #[error("Git error: {0}")]
+    Git(String),
+
+    #[error("IO error: {0}")]
+    Io(#[from] std::io::Error),
+
+    #[error("YAML parse error: {0}")]
+    Yaml(#[from] serde_yaml::Error),
+
+    #[error("JSON error: {0}")]
+    Json(#[from] serde_json::Error),
+}

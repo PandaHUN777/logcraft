@@ -1,0 +1,128 @@
+mod commands;
+mod config;
+mod entry;
+mod error;
+mod format;
+mod git;
+mod semver;
+
+use clap::{Parser, Subcommand};
+use commands::bundle::{BundleArgs, OutputFormat};
+use commands::gen::GenArgs;
+use entry::{BumpLevel, EntryType};
+use std::process;
+
+#[derive(Parser)]
+#[command(name = "changelog", about = "Conflict-free changelog management CLI", version)]
+struct Cli {
+    #[command(subcommand)]
+    command: Commands,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    /// Initialize changelog configuration and directories
+    Init,
+
+    /// Generate a new changelog entry
+    Gen {
+        /// Entry title
+        #[arg(long)]
+        title: Option<String>,
+
+        /// Entry type (feat, fix, chore, docs, breaking)
+        #[arg(long, value_name = "TYPE")]
+        r#type: Option<String>,
+
+        /// Bump level (patch, minor, major)
+        #[arg(long, value_parser = parse_bump)]
+        bump: Option<BumpLevel>,
+
+        /// Author name
+        #[arg(long)]
+        author: Option<String>,
+
+        /// Issue reference (e.g. "#123" or "PROJ-101")
+        #[arg(long)]
+        issue: Option<String>,
+    },
+
+    /// List unreleased changelog entries
+    List,
+
+    /// Show status summary of unreleased entries
+    Status,
+
+    /// Print the next version string (CI-friendly)
+    Version,
+
+    /// Bundle unreleased entries into CHANGELOG.md
+    Bundle {
+        /// Target version (auto-calculated if omitted)
+        version: Option<String>,
+
+        /// Print output only, make no file changes
+        #[arg(long)]
+        dry_run: bool,
+
+        /// Write CHANGELOG.md but don't move entry files
+        #[arg(long)]
+        no_move: bool,
+
+        /// Output format (markdown or json)
+        #[arg(long, default_value = "markdown")]
+        format: String,
+    },
+}
+
+fn parse_bump(s: &str) -> Result<BumpLevel, String> {
+    match s.to_lowercase().as_str() {
+        "patch" => Ok(BumpLevel::Patch),
+        "minor" => Ok(BumpLevel::Minor),
+        "major" => Ok(BumpLevel::Major),
+        other => Err(format!("Invalid bump level: '{}'. Use patch, minor, or major.", other)),
+    }
+}
+
+fn main() {
+    let cli = Cli::parse();
+
+    let result = match cli.command {
+        Commands::Init => commands::init::run(),
+
+        Commands::Gen { title, r#type, bump, author, issue } => {
+            let entry_type = r#type.map(|t| t.parse::<EntryType>().unwrap());
+            commands::gen::run(GenArgs {
+                title,
+                entry_type,
+                bump,
+                author,
+                issue,
+            })
+        }
+
+        Commands::List => commands::list::run(),
+
+        Commands::Status => commands::status::run(),
+
+        Commands::Version => commands::version::run(),
+
+        Commands::Bundle { version, dry_run, no_move, format } => {
+            let fmt = match format.to_lowercase().as_str() {
+                "json" => OutputFormat::Json,
+                _ => OutputFormat::Markdown,
+            };
+            commands::bundle::run(BundleArgs {
+                version,
+                dry_run,
+                no_move,
+                format: fmt,
+            })
+        }
+    };
+
+    if let Err(e) = result {
+        eprintln!("Error: {}", e);
+        process::exit(1);
+    }
+}
