@@ -16,8 +16,8 @@ pub fn run() -> Result<(), ChangelogError> {
 
     // Print table header
     println!(
-        "{:<10} {:<8} {:<45} {:<15} {}",
-        "TYPE", "BUMP", "TITLE", "AUTHOR", "ISSUE REF"
+        "{:<10} {:<8} {:<45} {:<15} ISSUE REF",
+        "TYPE", "BUMP", "TITLE", "AUTHOR"
     );
     println!("{}", "-".repeat(90));
 
@@ -35,11 +35,7 @@ pub fn run() -> Result<(), ChangelogError> {
         };
         println!(
             "{:<10} {:<8} {:<45} {:<15} {}",
-            entry.entry_type.to_string(),
-            bump_str,
-            title,
-            entry.author,
-            issue
+            entry.entry_type, bump_str, title, entry.author, issue
         );
     }
 
