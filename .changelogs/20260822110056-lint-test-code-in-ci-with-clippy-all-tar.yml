@@ -1,0 +1,5 @@
+title: Lint test code in CI with clippy --all-targets
+type: chore
+bump: patch
+author: Alexandre Joly
+issue_ref: null

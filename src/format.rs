@@ -114,7 +114,7 @@ mod tests {
         let groups = group_entries(&entries, &config);
         let refs: Vec<(EntryType, Vec<&Entry>)> = groups
             .iter()
-            .map(|(t, e)| (t.clone(), e.iter().copied().collect()))
+            .map(|(t, e)| (t.clone(), e.to_vec()))
             .collect();
         let md = render_markdown("1.2.0", "2026-03-29", &refs, &config);
         assert!(md.contains("## [1.2.0] - 2026-03-29"));
@@ -131,7 +131,7 @@ mod tests {
         let groups = group_entries(&entries, &config);
         let refs: Vec<(EntryType, Vec<&Entry>)> = groups
             .iter()
-            .map(|(t, e)| (t.clone(), e.iter().copied().collect()))
+            .map(|(t, e)| (t.clone(), e.to_vec()))
             .collect();
         let md = render_markdown("1.0.0", "2026-03-29", &refs, &config);
         let feat_pos = md.find("### Features").unwrap();
@@ -162,7 +162,7 @@ mod tests {
         let groups = group_entries(&entries, &config);
         let refs: Vec<(EntryType, Vec<&Entry>)> = groups
             .iter()
-            .map(|(t, e)| (t.clone(), e.iter().copied().collect()))
+            .map(|(t, e)| (t.clone(), e.to_vec()))
             .collect();
         let md = render_markdown("1.0.0", "2026-03-29", &refs, &config);
         assert!(md.contains("### Performance Improvements"));
@@ -186,7 +186,7 @@ mod tests {
         let groups = group_entries(&entries, &config);
         let refs: Vec<(EntryType, Vec<&Entry>)> = groups
             .iter()
-            .map(|(t, e)| (t.clone(), e.iter().copied().collect()))
+            .map(|(t, e)| (t.clone(), e.to_vec()))
             .collect();
         let md = render_markdown("1.0.0", "2026-03-29", &refs, &config);
         assert!(md.contains("### Bug Fixes"));
@@ -211,7 +211,7 @@ mod tests {
         let groups = group_entries(&entries, &config);
         let refs: Vec<(EntryType, Vec<&Entry>)> = groups
             .iter()
-            .map(|(t, e)| (t.clone(), e.iter().copied().collect()))
+            .map(|(t, e)| (t.clone(), e.to_vec()))
             .collect();
         let md = render_markdown("1.0.0", "2026-03-29", &refs, &config);
         assert!(!md.contains("### Chores"), "Chores section must be absent");
@@ -237,7 +237,7 @@ mod tests {
         let groups = group_entries(&entries, &config);
         let refs: Vec<(EntryType, Vec<&Entry>)> = groups
             .iter()
-            .map(|(t, e)| (t.clone(), e.iter().copied().collect()))
+            .map(|(t, e)| (t.clone(), e.to_vec()))
             .collect();
         let md = render_markdown("1.0.0", "2026-03-29", &refs, &config);
         let security_pos = md.find("### Security").unwrap();
