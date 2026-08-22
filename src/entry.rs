@@ -59,14 +59,16 @@ impl EntryType {
 
 impl std::fmt::Display for EntryType {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            EntryType::Breaking => write!(f, "breaking"),
-            EntryType::Feat => write!(f, "feat"),
-            EntryType::Fix => write!(f, "fix"),
-            EntryType::Chore => write!(f, "chore"),
-            EntryType::Docs => write!(f, "docs"),
-            EntryType::Custom(s) => write!(f, "{}", s),
-        }
+        // f.pad, not write!, so that width specifiers apply — `logcraft list`
+        // aligns its TYPE column with `{:<10}`.
+        f.pad(match self {
+            EntryType::Breaking => "breaking",
+            EntryType::Feat => "feat",
+            EntryType::Fix => "fix",
+            EntryType::Chore => "chore",
+            EntryType::Docs => "docs",
+            EntryType::Custom(s) => s.as_str(),
+        })
     }
 }
 
@@ -230,6 +232,17 @@ mod tests {
             "filename '{}' did not match pattern",
             filename
         );
+    }
+
+    #[test]
+    fn test_entry_type_display_honours_width_for_table_alignment() {
+        assert_eq!(format!("{:<10}|", EntryType::Feat), "feat      |");
+        assert_eq!(
+            format!("{:<10}|", EntryType::Custom("perf".into())),
+            "perf      |"
+        );
+        // Unpadded formatting must be unchanged — resolvers key off this string.
+        assert_eq!(EntryType::Breaking.to_string(), "breaking");
     }
 
     #[test]
