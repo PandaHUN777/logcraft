@@ -36,7 +36,7 @@ logcraft bundle --dry-run      # preview without writing
 
 ## How It Works
 
-Each change creates a small YAML file in `changelogs/unreleased/`:
+Each change creates a small YAML file in `.changelogs/`:
 
 ```yaml
 title: "Add dark mode support"
@@ -54,22 +54,34 @@ issue_ref: "#123"
 ### Features
 - Add dark mode support (#123) (alex)
 
-### Fixes
+### Bug Fixes
 - Fix login redirect (#124) (bob)
 ```
 
-Bundled entry files are moved to `changelogs/released/<version>/` — kept for history, out of the way.
+Bundled entry files are then deleted — `CHANGELOG.md` and your git history are the record. Pass `--keep` to leave them in place.
 
 ## Commands
 
 | Command | Description |
 |---|---|
-| `logcraft init` | Initialize `.changelogs/config.yml` + directory structure |
+| `logcraft init` | Initialize `.changelogs/` + `config.yml` |
 | `logcraft gen` | Create a new changelog entry (interactive or flags) |
-| `logcraft list` | Show all unreleased entries |
-| `logcraft status` | Summary of unreleased entries + next version preview |
+| `logcraft list` | Show all pending entries |
+| `logcraft status` | Summary of pending entries + next version preview |
 | `logcraft version` | Print next version string (CI-safe, no decorations) |
 | `logcraft bundle [VERSION]` | Assemble entries into `CHANGELOG.md` |
+
+### `logcraft gen` flags
+
+`--title`, `--type`, `--bump`, `--author`, `--issue`. Anything you omit is prompted for — except the author and issue reference, which are detected from git.
+
+### `logcraft bundle` flags
+
+| Flag | Effect |
+|---|---|
+| `--dry-run` | Print the section and the files that would be deleted; write nothing |
+| `--keep` | Write `CHANGELOG.md` but leave entry files in place |
+| `--format json` | Emit the release as JSON instead of markdown |
 
 ## Configuration (`.changelogs/config.yml`)
 
@@ -77,12 +89,44 @@ Bundled entry files are moved to `changelogs/released/<version>/` — kept for h
 default_author: alex
 current_version: "1.0.0"
 version_files: ["Cargo.toml", "package.json"]
-unreleased_dir: changelogs/unreleased
-released_dir: changelogs/released
-types: [feat, fix, chore, docs, breaking]
+unreleased_dir: .changelogs
+
+type_definitions:
+  breaking:
+    heading: "Breaking Changes"
+    bump: major
+    order: 0
+  feat:
+    heading: "Features"
+    bump: minor
+    order: 1
+  fix:
+    heading: "Bug Fixes"
+    bump: patch
+    order: 2
+  chore:
+    heading: "Chores"
+    bump: patch
+    order: 3
+    omit: true
 ```
 
-All fields are optional with sensible defaults.
+All fields are optional with sensible defaults — an empty config works.
+
+`version_files` takes precedence over `current_version`: logcraft reads the current version from your project manifest, so you never have to keep the config in sync with a release. Set `current_version` only if you have no `Cargo.toml` or `package.json`.
+
+### Entry types
+
+`feat`, `fix`, `breaking`, `chore`, and `docs` work out of the box. Any other name — `security`, `perf`, `refactor` — is a valid custom type; give it a `type_definitions` block to control how it appears.
+
+| Field | Effect |
+|---|---|
+| `heading` | Section title in `CHANGELOG.md` (defaults to the type name) |
+| `bump` | Bump level pre-selected in the `gen` prompt |
+| `order` | Section position; lower sorts first (unconfigured types sort last) |
+| `omit` | Hide the section from `CHANGELOG.md` — entries still count toward the version bump |
+
+The key order of `type_definitions` is the order the `gen` prompt offers types in.
 
 ## Branch-Based Issue Detection
 
@@ -93,6 +137,10 @@ All fields are optional with sensible defaults.
 | `feat/123-add-dark-mode` | `#123` |
 | `fix/GH-456-login-bug` | `#456` |
 | `feat/PROJ-101-refactor` | `PROJ-101` |
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) — logcraft manages its own changelog, so each change ships with an entry.
 
 ## License
 
