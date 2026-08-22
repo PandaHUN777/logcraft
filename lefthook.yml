@@ -1,0 +1,14 @@
+pre-commit:
+  commands:
+    format:
+      glob: '*.rs'
+      run: cargo fmt -- {staged_files}
+      stage_fixed: true
+
+pre-push:
+  parallel: true
+  commands:
+    check:
+      run: make check
+    typecheck:
+      run: make typecheck

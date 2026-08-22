@@ -39,11 +39,11 @@ logcraft bundle --dry-run      # preview without writing
 Each change creates a small YAML file in `.changelogs/`:
 
 ```yaml
-title: "Add dark mode support"
+title: 'Add dark mode support'
 type: feat
 bump: minor
 author: alex
-issue_ref: "#123"
+issue_ref: '#123'
 ```
 
 `logcraft bundle` reads all entries, groups them by type, resolves the highest semver bump, and prepends a section to `CHANGELOG.md`:
@@ -52,9 +52,11 @@ issue_ref: "#123"
 ## [1.2.0] - 2026-03-30
 
 ### Features
+
 - Add dark mode support (#123) (alex)
 
 ### Bug Fixes
+
 - Fix login redirect (#124) (bob)
 ```
 
@@ -62,14 +64,14 @@ Bundled entry files are then deleted — `CHANGELOG.md` and your git history are
 
 ## Commands
 
-| Command | Description |
-|---|---|
-| `logcraft init` | Initialize `.changelogs/` + `config.yml` |
-| `logcraft gen` | Create a new changelog entry (interactive or flags) |
-| `logcraft list` | Show all pending entries |
-| `logcraft status` | Summary of pending entries + next version preview |
-| `logcraft version` | Print next version string (CI-safe, no decorations) |
-| `logcraft bundle [VERSION]` | Assemble entries into `CHANGELOG.md` |
+| Command                     | Description                                         |
+| --------------------------- | --------------------------------------------------- |
+| `logcraft init`             | Initialize `.changelogs/` + `config.yml`            |
+| `logcraft gen`              | Create a new changelog entry (interactive or flags) |
+| `logcraft list`             | Show all pending entries                            |
+| `logcraft status`           | Summary of pending entries + next version preview   |
+| `logcraft version`          | Print next version string (CI-safe, no decorations) |
+| `logcraft bundle [VERSION]` | Assemble entries into `CHANGELOG.md`                |
 
 ### `logcraft gen` flags
 
@@ -77,35 +79,35 @@ Bundled entry files are then deleted — `CHANGELOG.md` and your git history are
 
 ### `logcraft bundle` flags
 
-| Flag | Effect |
-|---|---|
-| `--dry-run` | Print the section and the files that would be deleted; write nothing |
-| `--keep` | Write `CHANGELOG.md` but leave entry files in place |
-| `--format json` | Emit the release as JSON instead of markdown |
+| Flag            | Effect                                                               |
+| --------------- | -------------------------------------------------------------------- |
+| `--dry-run`     | Print the section and the files that would be deleted; write nothing |
+| `--keep`        | Write `CHANGELOG.md` but leave entry files in place                  |
+| `--format json` | Emit the release as JSON instead of markdown                         |
 
 ## Configuration (`.changelogs/config.yml`)
 
 ```yaml
 default_author: alex
-current_version: "1.0.0"
-version_files: ["Cargo.toml", "package.json"]
+current_version: '1.0.0'
+version_files: ['Cargo.toml', 'package.json']
 unreleased_dir: .changelogs
 
 type_definitions:
   breaking:
-    heading: "Breaking Changes"
+    heading: 'Breaking Changes'
     bump: major
     order: 0
   feat:
-    heading: "Features"
+    heading: 'Features'
     bump: minor
     order: 1
   fix:
-    heading: "Bug Fixes"
+    heading: 'Bug Fixes'
     bump: patch
     order: 2
   chore:
-    heading: "Chores"
+    heading: 'Chores'
     bump: patch
     order: 3
     omit: true
@@ -119,12 +121,12 @@ All fields are optional with sensible defaults — an empty config works.
 
 `feat`, `fix`, `breaking`, `chore`, and `docs` work out of the box. Any other name — `security`, `perf`, `refactor` — is a valid custom type; give it a `type_definitions` block to control how it appears.
 
-| Field | Effect |
-|---|---|
-| `heading` | Section title in `CHANGELOG.md` (defaults to the type name) |
-| `bump` | Bump level pre-selected in the `gen` prompt |
-| `order` | Section position; lower sorts first (unconfigured types sort last) |
-| `omit` | Hide the section from `CHANGELOG.md` — entries still count toward the version bump |
+| Field     | Effect                                                                             |
+| --------- | ---------------------------------------------------------------------------------- |
+| `heading` | Section title in `CHANGELOG.md` (defaults to the type name)                        |
+| `bump`    | Bump level pre-selected in the `gen` prompt                                        |
+| `order`   | Section position; lower sorts first (unconfigured types sort last)                 |
+| `omit`    | Hide the section from `CHANGELOG.md` — entries still count toward the version bump |
 
 The key order of `type_definitions` is the order the `gen` prompt offers types in.
 
@@ -132,11 +134,30 @@ The key order of `type_definitions` is the order the `gen` prompt offers types i
 
 `logcraft gen` auto-detects issue refs from your current git branch:
 
-| Branch | Detected ref |
-|---|---|
-| `feat/123-add-dark-mode` | `#123` |
-| `fix/GH-456-login-bug` | `#456` |
-| `feat/PROJ-101-refactor` | `PROJ-101` |
+| Branch                   | Detected ref |
+| ------------------------ | ------------ |
+| `feat/123-add-dark-mode` | `#123`       |
+| `fix/GH-456-login-bug`   | `#456`       |
+| `feat/PROJ-101-refactor` | `PROJ-101`   |
+
+## Development
+
+Quality gates live in the Makefile. CI and git hooks call these names — not `cargo` directly.
+
+```sh
+make check      # rustfmt --check + clippy -D warnings
+make format     # rustfmt
+make lint       # clippy -D warnings
+make typecheck  # cargo check
+make test       # cargo test
+```
+
+Git hooks use [lefthook](https://github.com/evilmartians/lefthook):
+
+```sh
+brew install lefthook   # or see https://lefthook.dev/install/
+lefthook install
+```
 
 ## Contributing
 
