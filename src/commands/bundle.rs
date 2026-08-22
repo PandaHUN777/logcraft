@@ -42,7 +42,7 @@ pub fn run(args: BundleArgs) -> Result<(), ChangelogError> {
             .or_else(|| config.current_version.clone())
             .ok_or_else(|| {
                 ChangelogError::InvalidVersion(
-                    "No current version found. Use `changelog bundle <VERSION>` or set current_version in .changelogs/config.yml.".into(),
+                    "No current version found. Use `logcraft bundle <VERSION>` or set current_version in .changelogs/config.yml.".into(),
                 )
             })?;
         let ver = Version::parse(&current_version)?;
@@ -182,6 +182,29 @@ author: test
         (dir, changelogs)
     }
 
+    /// Entries present, but no version discoverable from either source.
+    fn setup_bundle_dir_without_version() -> TempDir {
+        let dir = TempDir::new().unwrap();
+        let changelogs = dir.path().join(".changelogs");
+        std::fs::create_dir_all(&changelogs).unwrap();
+
+        let config = Config {
+            current_version: None,
+            version_files: vec![],
+            unreleased_dir: ".changelogs".into(),
+            ..Config::default()
+        };
+        let config_yaml = serde_yaml::to_string(&config).unwrap();
+        std::fs::write(changelogs.join("config.yml"), config_yaml).unwrap();
+        std::fs::write(
+            changelogs.join("entry-a.yml"),
+            make_entry_yaml("Add feature A"),
+        )
+        .unwrap();
+
+        dir
+    }
+
     fn run_bundle_in(dir: &std::path::Path, args: BundleArgs) -> Result<(), ChangelogError> {
         let prev = std::env::current_dir().unwrap();
         std::env::set_current_dir(dir).unwrap();
@@ -276,6 +299,29 @@ author: test
         assert!(
             !dir.path().join("CHANGELOG.md").exists(),
             "CHANGELOG.md should not be created in dry-run"
+        );
+    }
+
+    #[test]
+    #[serial]
+    fn test_missing_version_error_suggests_the_real_command() {
+        let dir = setup_bundle_dir_without_version();
+        let err = run_bundle_in(
+            dir.path(),
+            BundleArgs {
+                version: None,
+                dry_run: true,
+                keep: true,
+                format: OutputFormat::Markdown,
+            },
+        )
+        .expect_err("bundling without any version source must fail");
+
+        let message = err.to_string();
+        assert!(
+            message.contains("logcraft bundle"),
+            "error should suggest a command the user can actually run, got: {}",
+            message
         );
     }
 }

@@ -14,7 +14,7 @@ use std::process;
 
 #[derive(Parser)]
 #[command(
-    name = "changelog",
+    name = "logcraft",
     about = "Conflict-free changelog management CLI",
     version
 )]
@@ -142,5 +142,20 @@ fn main() {
     if let Err(e) = result {
         eprintln!("Error: {}", e);
         process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::CommandFactory;
+
+    #[test]
+    fn test_cli_name_matches_installed_binary() {
+        assert_eq!(
+            Cli::command().get_name(),
+            "logcraft",
+            "the name in --help output must match the binary users invoke"
+        );
     }
 }
