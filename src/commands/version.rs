@@ -1,32 +1,48 @@
 use std::path::Path;
 
+use crate::commands::OutputFormat;
 use crate::config::{load_config, CHANGELOGS_DIR};
 use crate::entry::load_entries;
 use crate::error::ChangelogError;
-use crate::semver::resolve_bump;
+use crate::format::{to_json, VersionOutput};
+use crate::release::next_release;
 use crate::version_file::VersionFiles;
 
-pub fn run() -> Result<(), ChangelogError> {
-    println!("{}", next_version()?);
+pub fn run(format: OutputFormat) -> Result<(), ChangelogError> {
+    let rendered = match format {
+        OutputFormat::Text => next_version()?,
+        OutputFormat::Json => to_json(&prepare()?)?,
+    };
+    println!("{rendered}");
     Ok(())
 }
 
-fn next_version() -> Result<String, ChangelogError> {
+fn prepare() -> Result<VersionOutput, ChangelogError> {
     let config = load_config()?;
-    let entries = load_entries(Path::new(CHANGELOGS_DIR))?;
-    let entry_list: Vec<_> = entries.into_iter().map(|(_, e)| e).collect();
-
-    let bump = resolve_bump(&entry_list);
+    let loaded = load_entries(Path::new(CHANGELOGS_DIR))?;
+    // No entries wins over a missing or unparseable version, matching bundle.
+    if loaded.is_empty() {
+        return Err(ChangelogError::NoEntries);
+    }
+    let entries: Vec<_> = loaded.into_iter().map(|(_, entry)| entry).collect();
 
     let files = VersionFiles::open(&config.version_files)?;
-    let current_version = files
-        .current()
-        .map(str::to_string)
-        .or_else(|| config.current_version.clone())
-        .ok_or_else(|| ChangelogError::InvalidVersion("No current version found. Set current_version in .changelogs/config.yml or add version_files.".into()))?;
+    let release = next_release(&config, &files, &entries)?;
+    // `entries` is non-empty, so `bump` is set and `next` is set iff `current` is.
+    match (release.current, release.bump, release.next) {
+        (Some(current), Some(bump), Some(next)) => Ok(VersionOutput {
+            current_version: current.to_string(),
+            next_version: next.to_string(),
+            bump,
+        }),
+        _ => Err(ChangelogError::InvalidVersion(
+            "No current version found. Set current_version in .changelogs/config.yml or add version_files.".into(),
+        )),
+    }
+}
 
-    let ver = files.parse_version(&current_version)?;
-    Ok(ver.bump(&bump).to_string())
+fn next_version() -> Result<String, ChangelogError> {
+    Ok(prepare()?.next_version)
 }
 
 #[cfg(test)]
