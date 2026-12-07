@@ -28,7 +28,10 @@ pub fn run(args: CheckArgs) -> Result<(), ChangelogError> {
     if output.ok {
         Ok(())
     } else {
-        Err(ChangelogError::CheckFailed(output.problem_count()))
+        Err(ChangelogError::CheckFailed {
+            problem_count: output.problem_count(),
+            show_summary: args.format == OutputFormat::Json,
+        })
     }
 }
 

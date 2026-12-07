@@ -204,7 +204,15 @@ fn main() {
     };
 
     if let Err(e) = result {
-        eprintln!("Error: {}", e);
+        if !matches!(
+            e,
+            error::ChangelogError::CheckFailed {
+                show_summary: false,
+                ..
+            }
+        ) {
+            eprintln!("Error: {}", e);
+        }
         process::exit(e.exit_code());
     }
 }

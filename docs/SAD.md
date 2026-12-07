@@ -122,7 +122,8 @@ them.
   dispatch to exactly one command function, map `Err` to `eprintln!` + exit 2
   for a missing-flag invocation (`MissingFlags`) or a `check` that could not
   decide (`CannotCheck`), and exit 1 for every other error, including a
-  failed check (`CheckFailed`).
+  failed check (`CheckFailed`). A failed text check prints its summary only
+  in the report on stdout. A failed JSON check still prints a summary to stderr.
 - **Interfaces**: the process boundary — argv in, exit code out.
 - **Data ownership**: none. It owns no state beyond the parsed arguments.
 

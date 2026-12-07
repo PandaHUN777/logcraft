@@ -84,9 +84,12 @@ pub enum ChangelogError {
     #[error("{0}")]
     MissingFlags(MissingFlags),
 
-    /// `check` found problems; the report is already on stdout.
-    #[error("check failed: {0} problem(s)")]
-    CheckFailed(usize),
+    /// `check` found problems. Text output already includes the summary.
+    #[error("check failed: {problem_count} problem(s)")]
+    CheckFailed {
+        problem_count: usize,
+        show_summary: bool,
+    },
 
     /// `check` could not decide, so it must not pass.
     #[error("cannot check: {0}")]

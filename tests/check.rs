@@ -350,6 +350,8 @@ fn text_report_names_paths_remedy_and_opt_out() {
     assert!(text.contains("src/lib.rs"), "{text}");
     assert!(text.contains("logcraft gen --title"), "{text}");
     assert!(text.contains("Changelog: skip"), "{text}");
+    assert_eq!(text.matches("FAILED: 1 problem(s)").count(), 1, "{text}");
+    assert!(output.stderr.is_empty(), "{}", stderr(&output));
 }
 
 /// T10
